@@ -5,6 +5,7 @@ AutoCAD MCP Server — 通过 MCP 协议暴露 AutoCAD 操作工具给 AI 智能
 from mcp.server.fastmcp import FastMCP
 
 from . import cad_connection
+import functools
 from .tools_drawing import (
     draw_line, draw_circle, draw_arc, draw_polyline,
     draw_rectangle, draw_polygon, draw_ellipse, draw_point,
@@ -59,6 +60,21 @@ server = FastMCP(
 # ─── 注册绘图工具 ───
 
 
+
+# ─── 工具装饰器：自动连接 + 统一异常处理 ───
+
+def autocad_tool(func):
+    """确保 AutoCAD 连接并统一处理异常。"""
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        try:
+            cad_connection.get_acad()
+            return func(*args, **kwargs)
+        except Exception as e:
+            return f"AutoCAD 操作失败: {type(e).__name__}: {e}"
+    return wrapper
+
+@autocad_tool
 @server.tool()
 def autocad_draw_line(
     start_x: float, start_y: float,
@@ -66,10 +82,10 @@ def autocad_draw_line(
     layer: str = "0"
 ) -> str:
     """在 AutoCAD 中画一条直线。"""
-    cad_connection.get_acad()
     return draw_line(start_x, start_y, end_x, end_y, layer)
 
 
+@autocad_tool
 @server.tool()
 def autocad_draw_circle(
     center_x: float, center_y: float,
@@ -77,10 +93,10 @@ def autocad_draw_circle(
     layer: str = "0"
 ) -> str:
     """在 AutoCAD 中画一个圆。"""
-    cad_connection.get_acad()
     return draw_circle(center_x, center_y, radius, layer)
 
 
+@autocad_tool
 @server.tool()
 def autocad_draw_arc(
     center_x: float, center_y: float,
@@ -89,10 +105,10 @@ def autocad_draw_arc(
     layer: str = "0"
 ) -> str:
     """在 AutoCAD 中画一段弧（角度单位为度）。"""
-    cad_connection.get_acad()
     return draw_arc(center_x, center_y, radius, start_angle, end_angle, layer)
 
 
+@autocad_tool
 @server.tool()
 def autocad_draw_polyline(
     points: str,
@@ -100,7 +116,6 @@ def autocad_draw_polyline(
     layer: str = "0"
 ) -> str:
     """在 AutoCAD 中画一条多段线。points 格式: "x1,y1;x2,y2;x3,y3;..." (分号分隔各点，逗号分隔坐标)。"""
-    cad_connection.get_acad()
     pts = []
     for seg in points.split(";"):
         seg = seg.strip()
@@ -114,6 +129,7 @@ def autocad_draw_polyline(
     return draw_polyline(pts, closed, layer)
 
 
+@autocad_tool
 @server.tool()
 def autocad_draw_rectangle(
     x1: float, y1: float,
@@ -121,10 +137,10 @@ def autocad_draw_rectangle(
     layer: str = "0"
 ) -> str:
     """在 AutoCAD 中画一个矩形。"""
-    cad_connection.get_acad()
     return draw_rectangle(x1, y1, x2, y2, layer)
 
 
+@autocad_tool
 @server.tool()
 def autocad_draw_polygon(
     center_x: float, center_y: float,
@@ -133,10 +149,10 @@ def autocad_draw_polygon(
     layer: str = "0"
 ) -> str:
     """在 AutoCAD 中画一个正多边形。"""
-    cad_connection.get_acad()
     return draw_polygon(center_x, center_y, radius, sides, True, layer)
 
 
+@autocad_tool
 @server.tool()
 def autocad_draw_ellipse(
     center_x: float, center_y: float,
@@ -145,17 +161,16 @@ def autocad_draw_ellipse(
     layer: str = "0"
 ) -> str:
     """在 AutoCAD 中画一个椭圆。"""
-    cad_connection.get_acad()
     return draw_ellipse(center_x, center_y, major_axis_x, major_axis_y, radius_ratio, layer)
 
 
+@autocad_tool
 @server.tool()
 def autocad_draw_spline(
     fit_points: str,
     layer: str = "0"
 ) -> str:
     """在 AutoCAD 中画样条曲线。fit_points 格式: "x1,y1;x2,y2;x3,y3;..." """
-    cad_connection.get_acad()
     pts = []
     for seg in fit_points.split(";"):
         seg = seg.strip()
@@ -204,6 +219,7 @@ def autocad_list_layers() -> str:
 # ─── 注册标注工具 ───
 
 
+@autocad_tool
 @server.tool()
 def autocad_add_text(
     text: str,
@@ -213,10 +229,10 @@ def autocad_add_text(
     layer: str = "0"
 ) -> str:
     """在 AutoCAD 中添加单行文字。"""
-    cad_connection.get_acad()
     return add_text(text, x, y, height, rotation, layer)
 
 
+@autocad_tool
 @server.tool()
 def autocad_add_mtext(
     text: str,
@@ -226,10 +242,10 @@ def autocad_add_mtext(
     layer: str = "0"
 ) -> str:
     """在 AutoCAD 中添加多行文字。使用 \\P 换行。"""
-    cad_connection.get_acad()
     return add_mtext(text, x1, y1, x2, y2, height, layer)
 
 
+@autocad_tool
 @server.tool()
 def autocad_add_dim_linear(
     x1: float, y1: float,
@@ -238,10 +254,10 @@ def autocad_add_dim_linear(
     layer: str = "0"
 ) -> str:
     """添加线性尺寸标注。"""
-    cad_connection.get_acad()
     return add_dim_linear(x1, y1, x2, y2, dim_line_x, dim_line_y, layer)
 
 
+@autocad_tool
 @server.tool()
 def autocad_add_dim_aligned(
     x1: float, y1: float,
@@ -250,10 +266,10 @@ def autocad_add_dim_aligned(
     layer: str = "0"
 ) -> str:
     """添加对齐尺寸标注。"""
-    cad_connection.get_acad()
     return add_dim_aligned(x1, y1, x2, y2, dim_line_x, dim_line_y, layer)
 
 
+@autocad_tool
 @server.tool()
 def autocad_add_dim_diameter(
     chord_x: float, chord_y: float,
@@ -262,10 +278,10 @@ def autocad_add_dim_diameter(
     layer: str = "0"
 ) -> str:
     """添加直径尺寸标注。"""
-    cad_connection.get_acad()
     return add_dim_diameter(chord_x, chord_y, far_x, far_y, leader_length, layer)
 
 
+@autocad_tool
 @server.tool()
 def autocad_add_dim_radius(
     chord_x: float, chord_y: float,
@@ -273,10 +289,10 @@ def autocad_add_dim_radius(
     layer: str = "0"
 ) -> str:
     """添加半径尺寸标注。"""
-    cad_connection.get_acad()
     return add_dim_radius(chord_x, chord_y, leader_length, layer)
 
 
+@autocad_tool
 @server.tool()
 def autocad_add_leader(
     points: str,
@@ -284,7 +300,6 @@ def autocad_add_leader(
     layer: str = "0"
 ) -> str:
     """添加引线。points 格式: "x1,y1;x2,y2;x3,y3;..." """
-    cad_connection.get_acad()
     pts = []
     for seg in points.split(";"):
         seg = seg.strip()
