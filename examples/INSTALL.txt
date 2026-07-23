@@ -1,0 +1,16 @@
+# Installation Instructions for AutoCAD MCP Server
+# =================================================
+#
+# Option 1: Install from PyPI (if published)
+#   pip install autocad-mcp-server
+#
+# Option 2: Install from local source
+#   pip install -e .
+#
+# Option 3: Install from GitHub
+#   pip install git+https://github.com/your-username/autocad-mcp-server.git
+#
+# Verify installation:
+#   python3 -c "from autocad_mcp_server import server; print(len(server._tool_manager._tools))"
+#
+# Expected output: 47

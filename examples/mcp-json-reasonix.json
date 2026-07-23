@@ -1,0 +1,14 @@
+{
+    "mcpServers": {
+        "autocad": {
+            "command": "python3",
+            "args": [
+                "-u",
+                "-m",
+                "autocad_mcp_server.server"
+            ],
+            "env": {},
+            "description": "AutoCAD 绘图控制工具集 — 直线、圆、弧、标注、图层、编辑、导出 PDF 等"
+        }
+    }
+}

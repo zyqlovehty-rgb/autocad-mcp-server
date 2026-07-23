@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "autocad": {
+      "command": "python3",
+      "args": ["-u", "-m", "autocad_mcp_server.server"]
+    }
+  }
+}
